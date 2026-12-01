@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perpustakaan | prayoga_la</title>
+  <meta name="description" content="Buku-buku yang dibaca Prayoga, lengkap dengan rating dan catatan singkat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="scene ruang-baca">
+    <div class="lentera" aria-hidden="true"></div>
+
+    <section class="inn">
+      <h1>Perpustakaan</h1>
+
+      <div class="camp">
+        <canvas id="avatar" aria-label="Karakter pixel petualang berjubah dengan ransel dan tongkat" role="img"></canvas>
+        <div class="fire" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i></div>
+      </div>
+
+      <p class="dialog" id="dialog" tabindex="0" aria-live="polite"
+         data-teks="Selamat datang di perpustakaanku!|Ketuk punggung buku di rak untuk membaca catatanku."></p>
+
+      <div class="rak" id="rak" aria-label="Rak buku"></div>
+
+      <div class="detail" id="detail" aria-live="polite">
+        <p>Belum ada buku yang dipilih.</p>
+      </div>
+
+      <nav class="signs" aria-label="Navigasi">
+        <a class="kembali" href="index.html">&larr; Kembali ke Beranda</a>
+      </nav>
+    </section>
+  </main>
+  <script src="js/buku.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/perpustakaan.js"></script>
+</body>
+</html>

@@ -38,7 +38,7 @@ gambarAvatar(document.getElementById("avatar"));
 
 // ===== 2. Bintang acak di langit =====
 const langit = document.getElementById("sky");
-for (let i = 0; i < 28; i++) {
+if (langit) for (let i = 0; i < 28; i++) {
   const b = document.createElement("div");
   b.className = "star";
   b.style.left = Math.random() * 100 + "%";
