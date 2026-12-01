@@ -62,8 +62,22 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 @media (min-width: 640px) {
   .signs { grid-template-columns: 1fr 1fr; }
   .signs a:last-child { grid-column: 1 / -1; }
+  .slots { grid-template-columns: repeat(3, 1fr); }
   h1 { font-size: 2.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #avatar, .fire i { animation: none; }
+  #avatar, .fire i, .dialog.ada-lanjut::after { animation: none; }
 }
+
+/* ===== Halaman Tentang ===== */
+.dialog.ada-lanjut { position: relative; cursor: pointer; }
+.dialog.ada-lanjut::after { content: "\25BC"; position: absolute; right: 12px; bottom: 8px;
+  color: var(--cahaya); animation: kedip 1s steps(1) infinite; }
+@keyframes kedip { 50% { opacity: 0; } }
+
+.judul-bagian { width: 100%; font-size: 1.2rem; font-weight: 600; color: var(--cahaya); }
+.slots { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0; list-style: none; }
+.slots li { padding: 12px; background: var(--hijau-malam); border: 4px solid var(--kayu); font-size: 1rem; }
+.slots b { display: block; color: var(--cahaya); font-weight: 600; }
+.signs a.kembali { background: var(--marun); }
+.signs a.kembali:hover { background: var(--kayu); }

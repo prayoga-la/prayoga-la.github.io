@@ -47,24 +47,42 @@ for (let i = 0; i < 28; i++) {
 }
 
 // ===== 3. Teks dialog yang muncul huruf demi huruf =====
+// Kalau kotak dialog punya data-teks="kalimat 1|kalimat 2|...", ketuk kotaknya untuk lanjut.
+// Kalau tidak punya (seperti di Beranda), dipakai sapaan bawaan di bawah.
 const dialog = document.getElementById("dialog");
-let timer;
+const SAPAAN = "Halo, pengelana! Aku Prayoga. Duduklah, api unggunnya masih hangat. Mau ke mana malam ini?";
+const halaman = (dialog.dataset.teks || SAPAAN).split("|");
+let nomor = 0, timer, teksPenuh = "", sedangMengetik = false;
+
 function ketik(teks) {
   clearInterval(timer);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { dialog.textContent = teks; return; }
+  teksPenuh = teks;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { dialog.textContent = teks; sedangMengetik = false; return; }
   dialog.textContent = "";
+  sedangMengetik = true;
   let i = 0;
   timer = setInterval(() => {
     dialog.textContent += teks[i++];
-    if (i >= teks.length) clearInterval(timer);
+    if (i >= teks.length) { clearInterval(timer); sedangMengetik = false; }
   }, 35);
 }
-ketik("Halo, pengelana! Aku Prayoga. Duduklah, api unggunnya masih hangat. Mau ke mana malam ini?");
+function tampilkan() {
+  ketik(halaman[nomor]);
+  dialog.classList.toggle("ada-lanjut", nomor < halaman.length - 1);
+}
+function lanjut() {
+  if (sedangMengetik) { clearInterval(timer); dialog.textContent = teksPenuh; sedangMengetik = false; return; }
+  if (nomor < halaman.length - 1) { nomor++; tampilkan(); }
+}
+dialog.addEventListener("click", lanjut);
+dialog.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lanjut(); } });
+tampilkan();
 
 // ===== 4. Ruangan yang belum jadi =====
 document.querySelectorAll("a[data-soon]").forEach((a) => {
   a.addEventListener("click", (e) => {
     e.preventDefault();
+    nomor = 0; dialog.classList.remove("ada-lanjut");
     ketik(`Ruang "${a.textContent}" masih dibangun. Mampir lagi nanti ya!`);
   });
 });

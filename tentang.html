@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tentang | prayoga_la</title>
+  <meta name="description" content="Kenalan dengan Prayoga: mahasiswa Ilmu Komputer yang suka alam, buku, dan game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="scene">
+    <div class="sky" id="sky"></div>
+    <div class="moon"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-front"></div>
+
+    <section class="inn">
+      <h1>Tentang</h1>
+
+      <div class="camp">
+        <canvas id="avatar" aria-label="Karakter pixel petualang berjubah dengan ransel dan tongkat" role="img"></canvas>
+        <div class="fire" aria-hidden="true"><i class="f1"></i><i class="f2"></i><i class="f3"></i></div>
+      </div>
+
+      <!-- Tiap kalimat dipisah tanda | . Ketuk kotak untuk lanjut ke kalimat berikutnya. -->
+      <p class="dialog" id="dialog" tabindex="0" aria-live="polite"
+         data-teks="Halo, pengelana! Namaku Prayoga. Senang kamu mampir.|Aku mahasiswa semester 7 Prodi Ilmu Komputer di Universitas Bumigora.|Di luar kuliah, aku suka main ke alam, membaca buku, dan bermain game.|Aku juga suka menonton video menarik di YouTube, dari anime sampai edukasi, dan menonton film.|Badan perlu bergerak juga: gym, jalan kaki, dan hiking ke bukit atau gunung.|Silakan lihat perlengkapanku di bawah!"></p>
+
+      <h2 class="judul-bagian">Perlengkapan petualang</h2>
+      <ul class="slots">
+        <li><b>Buku</b>Membaca buku</li>
+        <li><b>Game</b>Bermain game</li>
+        <li><b>Alam</b>Main ke alam, hiking bukit/gunung</li>
+        <li><b>Olahraga</b>Gym dan jalan kaki</li>
+        <li><b>Tontonan</b>Anime, film, video YouTube</li>
+        <li><b>Kuliah</b>Ilmu Komputer, semester 7</li>
+      </ul>
+
+      <h2 class="judul-bagian">Temui aku di</h2>
+      <nav class="signs" aria-label="Tautan sosial">
+        <a href="https://instagram.com/prayoga_la" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://github.com/prayoga-la" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <nav class="signs" aria-label="Navigasi">
+        <a class="kembali" href="index.html">&larr; Kembali ke Beranda</a>
+      </nav>
+    </section>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>
