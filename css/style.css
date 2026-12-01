@@ -22,10 +22,10 @@ body {
 .star { position: absolute; width: 4px; height: 4px; background: var(--krem); opacity: .7; }
 .moon { position: absolute; top: 8%; right: 12%; width: 32px; height: 32px; background: var(--cahaya);
   box-shadow: 0 0 0 8px rgba(246,196,83,.15); }
-.hill { position: absolute; left: 0; right: 0; bottom: 0; }
-.hill-back  { height: 38%; background: var(--hijau-malam); filter: brightness(1.25);
+.hill { position: fixed; left: 0; right: 0; bottom: 0; }
+.hill-back  { height: 38vh; background: var(--hijau-malam); filter: brightness(1.25);
   clip-path: polygon(0 55%,12% 55%,12% 40%,30% 40%,30% 25%,50% 25%,50% 40%,68% 40%,68% 30%,86% 30%,86% 45%,100% 45%,100% 100%,0 100%); }
-.hill-front { height: 24%; background: var(--lumut); filter: brightness(.55);
+.hill-front { height: 24vh; background: var(--lumut); filter: brightness(.55);
   clip-path: polygon(0 40%,18% 40%,18% 20%,40% 20%,40% 35%,62% 35%,62% 15%,82% 15%,82% 30%,100% 30%,100% 100%,0 100%); }
 
 /* ===== Isi ===== */
@@ -61,8 +61,7 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 
 @media (min-width: 640px) {
   .signs { grid-template-columns: 1fr 1fr; }
-  .signs a:last-child { grid-column: 1 / -1; }
-  .slots { grid-template-columns: repeat(3, 1fr); }
+  .signs a:last-child:nth-child(odd) { grid-column: 1 / -1; }
   h1 { font-size: 2.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -81,3 +80,7 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 .slots b { display: block; color: var(--cahaya); font-weight: 600; }
 .signs a.kembali { background: var(--marun); }
 .signs a.kembali:hover { background: var(--kayu); }
+
+@media (min-width: 640px) {
+  .slots { grid-template-columns: repeat(3, 1fr); }
+}
