@@ -12,11 +12,16 @@ function buatEl(tag, kelas, teks) {
 
 function tampilkanDetail(b) {
   detail.replaceChildren();
-  detail.append(buatEl("h2", "", b.judul), buatEl("p", "penulis", b.penulis), buatEl("span", "status", b.status));
-  const rating = buatEl("div", "rating");
-  rating.setAttribute("aria-label", `Rating ${b.rating} dari 5`);
-  for (let n = 1; n <= 5; n++) rating.append(buatEl("i", n <= b.rating ? "isi" : ""));
-  detail.append(rating, buatEl("p", "", b.catatan));
+  detail.append(buatEl("h2", "", b.judul));
+  if (b.subjudul) detail.append(buatEl("p", "subjudul", b.subjudul));
+  detail.append(buatEl("p", "penulis", b.penulis), buatEl("span", "status", b.status));
+  if (b.rating) { // rating hanya tampil kalau diisi
+    const rating = buatEl("div", "rating");
+    rating.setAttribute("aria-label", `Rating ${b.rating} dari 5`);
+    for (let n = 1; n <= 5; n++) rating.append(buatEl("i", n <= b.rating ? "isi" : ""));
+    detail.append(rating);
+  }
+  detail.append(buatEl("p", "", b.catatan || "Catatan menyusul."));
 }
 
 BUKU.forEach((b, i) => {

@@ -109,3 +109,5 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 .rating { display: flex; gap: 4px; margin-bottom: 8px; }
 .rating i { width: 14px; height: 14px; background: var(--malam); border: 2px solid var(--kayu); }
 .rating i.isi { background: var(--cahaya); }
+.detail .subjudul { font-size: .95rem; margin-bottom: 4px; }
+.detail .status { margin-top: 4px; }
