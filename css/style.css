@@ -61,6 +61,7 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 
 @media (min-width: 640px) {
   .signs { grid-template-columns: 1fr 1fr; }
+  .signs a:last-child { grid-column: 1 / -1; }
   h1 { font-size: 2.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {

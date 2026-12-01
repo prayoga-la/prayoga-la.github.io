@@ -4,7 +4,7 @@ const SPRITE = [
   "....oooooo....",
   "...orrrrrro...",
   ".yorrrrrrrro..",
-  ".korrooorrro..",
+  ".korrrrrrrro..",
   ".korssssssro..",
   ".korsossosro..",
   ".kooorssssroo.",
