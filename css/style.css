@@ -131,3 +131,23 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 @media (min-width: 640px) {
   .kartrid-rak { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ===== Alam (padang terbuka siang hari; biru langit khusus halaman ini) ===== */
+.scene.ruang-alam { background: linear-gradient(var(--langit) 0%, var(--krem) 70%); }
+.ruang-alam h1 { color: var(--malam); text-shadow: 3px 3px 0 var(--krem); }
+.ruang-alam .judul-bagian { color: var(--malam); text-shadow: 2px 2px 0 var(--krem); }
+.ruang-alam .hill-back  { background: var(--lumut); filter: none; }
+.ruang-alam .hill-front { background: var(--hijau-malam); filter: none; }
+.ruang-alam .camp { justify-content: center; }
+
+.kastil { position: fixed; left: 34%; bottom: 27vh; width: 96px; height: auto; overflow: visible; }
+
+/* Awan pixel yang bergeser pelan */
+.awan { position: absolute; width: 48px; height: 16px; background: var(--krem);
+  box-shadow: 16px -16px var(--krem), 32px -16px var(--krem), -16px 0 var(--krem), 64px 0 var(--krem);
+  animation: awan-jalan 90s linear infinite; }
+.awan.a1 { top: 10%; animation-delay: -10s; }
+.awan.a2 { top: 22%; animation-duration: 130s; animation-delay: -60s; transform: scale(.7); }
+.awan.a3 { top: 34%; animation-duration: 110s; animation-delay: -30s; }
+@keyframes awan-jalan { from { left: -120px; } to { left: 105%; } }
+@media (prefers-reduced-motion: reduce) { .awan { animation: none; left: 20%; } .awan.a2 { left: 60%; } .awan.a3 { left: 80%; } }

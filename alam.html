@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alam | prayoga_la</title>
+  <meta name="description" content="Jejak petualangan Prayoga: bukit, savana, pantai, dan olahraga.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="scene ruang-alam">
+    <!-- Langit, awan, bukit, dan kastil di kejauhan (semuanya dari kode) -->
+    <div class="awan a1" aria-hidden="true"></div>
+    <div class="awan a2" aria-hidden="true"></div>
+    <div class="awan a3" aria-hidden="true"></div>
+    <div class="hill hill-back"></div>
+    <svg class="kastil" viewBox="0 0 64 40" aria-hidden="true" shape-rendering="crispEdges">
+      <g fill="#8a8f98">
+        <rect x="4" y="20" width="56" height="20"/>
+        <rect x="0" y="8" width="12" height="32"/><rect x="52" y="8" width="12" height="32"/>
+        <rect x="24" y="2" width="16" height="38"/>
+        <rect x="0" y="4" width="4" height="4"/><rect x="8" y="4" width="4" height="4"/>
+        <rect x="52" y="4" width="4" height="4"/><rect x="60" y="4" width="4" height="4"/>
+        <rect x="24" y="-2" width="4" height="4"/><rect x="36" y="-2" width="4" height="4"/>
+      </g>
+      <g fill="#0f1f2e"><rect x="29" y="12" width="6" height="8"/><rect x="28" y="30" width="8" height="10"/></g>
+      <rect x="31" y="-8" width="2" height="8" fill="#6b4a2f"/><rect x="33" y="-8" width="6" height="4" fill="#8c2f39"/>
+    </svg>
+    <div class="hill hill-front"></div>
+
+    <section class="inn">
+      <h1>Alam</h1>
+
+      <div class="camp">
+        <canvas id="avatar" aria-label="Karakter pixel petualang berjubah dengan ransel dan tongkat" role="img"></canvas>
+      </div>
+
+      <p class="dialog" id="dialog" tabindex="0" aria-live="polite"
+         data-teks="Selamat datang di alam terbuka!|Aku suka mendaki bukit, jalan kaki, dan berolahraga.|Pilih salah satu tempat untuk melihat jejak petualanganku."></p>
+
+      <h2 class="judul-bagian">Tempat yang pernah kudatangi</h2>
+      <div class="kartrid-rak" id="kartrid-rak" aria-label="Daftar tempat"></div>
+
+      <div class="detail" id="detail" aria-live="polite">
+        <p>Belum ada tempat yang dipilih.</p>
+      </div>
+
+      <h2 class="judul-bagian">Latihan petualang</h2>
+      <ul class="slots">
+        <li><b>Hiking</b>Bukit dan gunung</li>
+        <li><b>Jalan kaki</b>Menjelajah dengan langkah</li>
+        <li><b>Gym</b>Menjaga badan tetap kuat</li>
+      </ul>
+
+      <nav class="signs" aria-label="Navigasi">
+        <a class="kembali" href="index.html">&larr; Kembali ke Beranda</a>
+      </nav>
+    </section>
+  </main>
+  <script src="js/tempat.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/alam.js"></script>
+</body>
+</html>
