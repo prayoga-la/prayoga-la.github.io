@@ -151,3 +151,17 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 .awan.a3 { top: 34%; animation-duration: 110s; animation-delay: -30s; }
 @keyframes awan-jalan { from { left: -120px; } to { left: 105%; } }
 @media (prefers-reduced-motion: reduce) { .awan { animation: none; left: 20%; } .awan.a2 { left: 60%; } .awan.a3 { left: 80%; } }
+
+/* ===== Workshop (bengkel hangat dengan cahaya tungku) ===== */
+.scene.ruang-workshop { background:
+  radial-gradient(circle at 12% 92%, rgba(232,131,58,.28), transparent 45%),
+  radial-gradient(circle at 88% 10%, rgba(246,196,83,.12), transparent 40%),
+  linear-gradient(var(--malam), var(--hijau-malam)); }
+.ruang-workshop h1 { text-shadow: 3px 3px 0 var(--marun), 0 0 18px rgba(232,131,58,.45); }
+
+.detail .teknologi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.detail .teknologi span { padding: 0 8px; background: var(--hijau-malam); border: 2px solid var(--lumut); font-size: .9rem; }
+.tombol-tautan { display: inline-block; margin-top: 4px; padding: 8px 16px; color: var(--krem); text-decoration: none;
+  background: var(--kayu); border: 4px solid var(--malam); box-shadow: 0 4px 0 var(--malam); }
+.tombol-tautan:hover { background: var(--marun); }
+.tombol-tautan:active { transform: translateY(4px); box-shadow: none; }
