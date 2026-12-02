@@ -172,3 +172,18 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
   border: 4px solid var(--malam); box-shadow: 0 4px 0 var(--malam); }
 .tombol-musik[aria-pressed="true"] { background: var(--marun); }
 .tombol-musik:active { transform: translateY(4px); box-shadow: none; }
+
+/* ===== Dekorasi Perpustakaan: dinding, lilin, jendela malam ===== */
+.dinding { width: 100%; height: auto; image-rendering: pixelated; }
+.dinding .kerlip { animation: kerlip 2.4s steps(1) infinite; }
+@keyframes kerlip { 50% { opacity: 0; } }
+
+.lilin { position: relative; width: 24px; height: 60px; }
+.lilin i { position: absolute; display: block; }
+.lilin .dudukan { bottom: 0; left: 0; width: 24px; height: 6px; background: var(--kayu); }
+.lilin .batang { bottom: 6px; left: 6px; width: 12px; height: 30px; background: var(--krem); box-shadow: inset -4px 0 0 var(--batu); }
+.lilin .sumbu { bottom: 36px; left: 11px; width: 2px; height: 6px; background: var(--malam); }
+.lilin .nyala { bottom: 42px; left: 7px; width: 10px; height: 14px; background: var(--api);
+  box-shadow: inset 0 -6px 0 var(--cahaya), 0 0 16px 6px rgba(246,196,83,.35);
+  transform-origin: bottom; animation: api .5s steps(2) infinite; }
+@media (prefers-reduced-motion: reduce) { .dinding .kerlip, .lilin .nyala { animation: none; } }
