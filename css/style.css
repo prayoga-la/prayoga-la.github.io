@@ -111,3 +111,23 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 .rating i.isi { background: var(--cahaya); }
 .detail .subjudul { font-size: .95rem; margin-bottom: 4px; }
 .detail .status { margin-top: 4px; }
+
+/* ===== Arcade (cahaya neon dari palet yang sama) ===== */
+.scene.ruang-arcade { background:
+  radial-gradient(circle at 10% 15%, rgba(140,47,57,.35), transparent 40%),
+  radial-gradient(circle at 90% 30%, rgba(232,131,58,.22), transparent 40%),
+  linear-gradient(var(--malam), var(--hijau-malam)); }
+.ruang-arcade h1 { text-shadow: 3px 3px 0 var(--marun), 0 0 18px rgba(246,196,83,.5); }
+
+.kartrid-rak { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kartrid { position: relative; min-height: 84px; padding: 12px 10px 10px; text-align: left; cursor: pointer;
+  font-family: inherit; font-size: 1rem; color: var(--krem); background: var(--malam);
+  border: 4px solid var(--warna); box-shadow: 0 4px 0 var(--warna); }
+.kartrid .pita { display: block; width: 28px; height: 8px; margin-bottom: 8px; background: var(--warna); }
+.kartrid .nama { display: block; line-height: 1.25; }
+.kartrid.aktif { outline: 4px solid var(--cahaya); outline-offset: 2px; transform: translateY(-4px); }
+.ruang-arcade .camp { justify-content: center; }
+
+@media (min-width: 640px) {
+  .kartrid-rak { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arcade | prayoga_la</title>
+  <meta name="description" content="Game-game yang dimainkan Prayoga.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="scene ruang-arcade">
+    <section class="inn">
+      <h1>Arcade</h1>
+
+      <div class="camp">
+        <canvas id="avatar" aria-label="Karakter pixel petualang berjubah dengan ransel dan tongkat" role="img"></canvas>
+      </div>
+
+      <p class="dialog" id="dialog" tabindex="0" aria-live="polite"
+         data-teks="Selamat datang di arcade!|Pilih salah satu kartrid untuk melihat game yang kumainkan."></p>
+
+      <div class="kartrid-rak" id="kartrid-rak" aria-label="Daftar game"></div>
+
+      <div class="detail" id="detail" aria-live="polite">
+        <p>Belum ada game yang dipilih.</p>
+      </div>
+
+      <nav class="signs" aria-label="Navigasi">
+        <a class="kembali" href="index.html">&larr; Kembali ke Beranda</a>
+      </nav>
+    </section>
+  </main>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/arcade.js"></script>
+</body>
+</html>
