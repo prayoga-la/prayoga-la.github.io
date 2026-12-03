@@ -30,7 +30,7 @@ body {
 
 /* ===== Isi ===== */
 .inn { position: relative; z-index: 1; max-width: 480px; margin: 0 auto;
-  padding: 40px 20px 88px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  padding: 40px 20px 56px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
 h1 { font-size: 2rem; font-weight: 600; color: var(--krem); letter-spacing: .04em;
   text-shadow: 3px 3px 0 var(--marun); }
 
@@ -238,4 +238,10 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 .scene[data-adegan] .inn { width: 100%; flex: 1 0 auto; }
 .dunia-bawah { position: relative; flex: none; width: 100%; margin-top: auto; overflow: hidden; z-index: 1; }
 .dunia-bawah canvas { position: absolute; left: 50%; transform: translateX(-50%); display: block; image-rendering: pixelated; }
-.dunia-bawah canvas:last-child { bottom: 0; }
+.dunia-jauh { position: absolute; left: 50%; transform: translateX(-50%); z-index: 0; image-rendering: pixelated; pointer-events: none; }
+.scene[data-adegan] .hill { display: none; } /* gunung digambar dari kode di latar jauh */
+
+/* Tombol musik dipindah ke pojok kanan atas supaya tidak menutupi adegan di bawah */
+.tombol-musik { top: 12px; right: 12px; bottom: auto; display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: .9rem; }
+.tombol-musik::before { content: ""; width: 10px; height: 10px; background: var(--batu); }
+.tombol-musik[aria-pressed="true"]::before { background: var(--cahaya); }

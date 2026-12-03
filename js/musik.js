@@ -158,7 +158,9 @@
   tombol.id = "tombol-musik";
   tombol.className = "tombol-musik";
   function perbaruiTombol() {
-    tombol.textContent = nyala ? "Matikan musik" : "Nyalakan musik";
+    tombol.textContent = "Musik";
+    const label = nyala ? "Matikan musik" : "Nyalakan musik";
+    tombol.setAttribute("aria-label", label); tombol.title = label;
     tombol.setAttribute("aria-pressed", String(nyala));
   }
   function simpan(v) { try { localStorage.setItem(KUNCI, v ? "1" : "0"); } catch (e) {} }
