@@ -232,3 +232,10 @@ a:focus-visible { outline: 4px solid var(--cahaya); outline-offset: 2px; }
 .petunjuk { margin-top: -8px; font-size: .85rem; color: var(--batu); }
 .ruang-alam .petunjuk { color: var(--malam); }
 @media (prefers-reduced-motion: reduce) { #avatar.melompat { animation: none; } }
+
+/* ===== Adegan di dasar halaman (dunia pixel: regu petualang, bangunan) ===== */
+.scene[data-adegan] { display: flex; flex-direction: column; }
+.scene[data-adegan] .inn { width: 100%; flex: 1 0 auto; }
+.dunia-bawah { position: relative; flex: none; width: 100%; margin-top: auto; overflow: hidden; z-index: 1; }
+.dunia-bawah canvas { position: absolute; left: 50%; transform: translateX(-50%); display: block; image-rendering: pixelated; }
+.dunia-bawah canvas:last-child { bottom: 0; }
