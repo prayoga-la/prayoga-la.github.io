@@ -22,60 +22,75 @@ const DUNIA = (function () {
       } });
     }
   }
+  function warna(hex) { let i = PAL.indexOf(hex); if (i < 0) { PAL.push(hex); i = PAL.length - 1; } return i; }
   function hash(n) { n = Math.imul(n ^ 61, 0x45d9f3b); n = Math.imul(n ^ (n >>> 15), 0x45d9f3b); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
 
-  // ---------- Karakter rakitan: badan 14 x 18 kotak dengan bayangan, wajah, sabuk, sepatu ----------
-  // 1 baju, 3 bayangan baju, 2 aksen, h rambut/tudung, s kulit, S bayangan kulit, k/K sepatu
-  const BADAN = [
-    "....oooooo....", "...ohhhhhho...", "..ohhhhhhhho..", "..ohhsssshho..", "..ohsossosho..",
-    "..ohsossosho..", "..ohssSSssho..", "...ohssssho...", "....oSSSSo....", "..oo111111oo..",
-    ".o1111111111o.", ".o1112222111o.", ".oo11111111oo.", "..o22222222o..", "..o111oo111o..",
-    "..okkk..kkko..", "..oKKK..KKKo..", "..oooo..oooo..",
-  ];
-  const TOPI = {
-    penyihir: ["......oo......", ".....o22o.....", "....o2222o....", "...o222222o..."],
-    helm: [".......rr.....", "....rrrrrr...."],
-  };
-  function rakit(o) {
-    let rows = BADAN.slice(), off = 0;
-    if (o.topi && TOPI[o.topi]) { rows = TOPI[o.topi].concat(rows); off = TOPI[o.topi].length; }
-    if (o.topi === "penyihir") rows[off] = ".oo22222222oo.";
-    rows = rows.map((r) => "..." + r + "...");                       // lebar 20 supaya senjata muat
-    const put = (r, c, ch) => { if (r >= 0 && r < rows.length) rows[r] = rows[r].slice(0, c) + ch + rows[r].slice(c + 1); };
-    const s = o.senjata || [];
-    if (s.includes("tongkat")) { for (let r = off; r <= off + 17; r++) put(r, 2, "k"); put(off, 2, "y"); put(off + 1, 2, "y"); put(off + 12, 3, "k"); }
-    if (s.includes("perisai")) {
-      for (let r = off + 10; r <= off + 15; r++) for (let c = 0; c <= 3; c++) put(r, c, c === 0 || r === off + 15 ? "M" : "m");
-      put(off + 12, 1, "y"); put(off + 12, 2, "y"); put(off + 13, 1, "y"); put(off + 13, 2, "y");
-    }
-    if (s.includes("pedang")) {
-      for (let r = off + 5; r <= off + 11; r++) put(r, 17, "m"); put(off + 5, 17, "c");
-      put(off + 12, 16, "y"); put(off + 12, 17, "y"); put(off + 12, 18, "y"); put(off + 13, 17, "k");
-    }
-    if (s.includes("kapak")) {
-      for (let r = off + 5; r <= off + 15; r++) put(r, 17, "k"); put(off + 12, 16, "k");
-      [[4, 18], [4, 19], [5, 18], [5, 19], [6, 18], [6, 19], [7, 18]].forEach(([r, c]) => put(off + r, c, c === 19 ? "M" : "m"));
-    }
-    if (s.includes("busur")) {
-      put(off + 6, 17, "k"); put(off + 15, 17, "k"); put(off + 12, 16, "k");
-      for (let r = off + 7; r <= off + 14; r++) { put(r, 18, "k"); put(r, 17, "c"); }
-    }
-    if (s.includes("belati")) {
-      for (let r = off + 9; r <= off + 11; r++) put(r, 17, "m");
-      put(off + 12, 16, "y"); put(off + 12, 17, "y"); put(off + 12, 18, "y"); put(off + 13, 17, "k");
-    }
-    return { grid: rows, peta: { 1: o.baju, 3: BAYANGAN[o.baju] || "o", 2: o.aksen, h: o.rambut } };
-  }
+  // ---------- Karakter detail (36 x 58 kotak): bentuk + bayangan berlapis + garis tepi otomatis ----------
+  const h2r = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const r2h = (r) => "#" + r.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const campur = (a, b, t) => { const x = h2r(a), y = h2r(b); return r2h(x.map((v, i) => v + (y[i] - v) * t)); };
+  const ramp = (h, gelap) => [warna(campur(h, gelap || "#0f1f2e", gelap ? 0.38 : 0.42)), warna(h), warna(campur(h, "#f3e9d2", 0.28)), warna(campur(h, "#ffffff", 0.55))];
+  const rampKulit = (h) => ramp(h, "#5a2e1c");
 
-  const SLIME = [
-    ["....oooo....", "..oogggggoo.", ".ogggggggggo", ".ogoggggoggo", ".ogggggggggo", ".ogcgggggggo", "..oogggggoo.", "...oooooooo."],
-    ["............", "...oooooo...", ".oogggggggoo", "oggoggggoggo", "oggggggggggo", "ogcggggggggo", ".oogggggggoo", "..oooooooooo"],
-  ];
-  const API = [
-    ["....a.....", "...aaa..a.", "..aaaaaa..", ".aayyyaaa.", ".aayccyaa.", "..ayccya..", ".kkkkkkkk.", "mmkkokkkmm", "mommmmmomm"],
-    ["....a.....", "..a.aa....", "..aaaaaa..", ".aayyyaaa.", ".aayyccaa.", "..ayccya..", ".kkkkkkkk.", "mmkkokkkmm", "mommmmmomm"],
-    [".....a....", "...a.aa...", "..aaaaaa..", ".aaayyyaa.", ".aayccyaa.", "..ayccya..", ".kkkkkkkk.", "mmkkokkkmm", "mommmmmomm"],
-  ];
+  function elips(S, cx, cy, rx, ry, rp, bias) {
+    bias = bias || 0;
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      const dx = (x - cx) / rx, dy = (y - cy) / ry; if (dx * dx + dy * dy > 1) continue;
+      const t = -dx * 0.55 - dy * 0.75 + bias + (((x + y) & 1) ? 0.05 : -0.05);
+      S.px(x, y, t > 0.6 ? rp[3] : t > 0.2 ? rp[2] : t > -0.3 ? rp[1] : rp[0]);
+    }
+  }
+  function balokW(S, x, y, w, h, rp) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) S.px(x + i, y + j, i < w * 0.25 ? rp[2] : i > w * 0.7 ? rp[0] : rp[1]); }
+  function segitiga(S, x1, y1, x2, y2, x3, y3, rp) {
+    for (let y = Math.min(y1, y2, y3); y <= Math.max(y1, y2, y3); y++) {
+      const xs = []; [[x1, y1, x2, y2], [x2, y2, x3, y3], [x3, y3, x1, y1]].forEach(([a, b, c, d]) => { if ((b <= y && d > y) || (d <= y && b > y)) xs.push(a + (y - b) * (c - a) / (d - b)); });
+      if (xs.length < 2) continue; const l = Math.min(...xs), r = Math.max(...xs);
+      for (let x = Math.ceil(l); x <= Math.floor(r); x++) { const t = (x - l) / Math.max(1, r - l); S.px(x, y, t < 0.3 ? rp[2] : t > 0.7 ? rp[0] : rp[1]); }
+    }
+  }
+  function garisTepi(S) {
+    const c = S.p.slice();
+    for (let y = 0; y < S.h; y++) for (let x = 0; x < S.w; x++) {
+      if (c[y * S.w + x]) continue;
+      const ada = (dx, dy) => { const nx = x + dx, ny = y + dy; return nx >= 0 && ny >= 0 && nx < S.w && ny < S.h && c[ny * S.w + nx]; };
+      if (ada(1, 0) || ada(-1, 0) || ada(0, 1) || ada(0, -1)) S.p[y * S.w + x] = 1;
+    }
+  }
+  const OY = 7, TINGGI = 60; // geser ke bawah supaya topi runcing tidak terpotong
+  function tokoh(o) {
+    const S = new Papan(36, TINGGI), D = { px: (x, y, c) => S.px(x, y + OY, c), kotak: (x, y, w, h, c) => S.kotak(x, y + OY, w, h, c) };
+    const cx = 18, kulit = rampKulit(o.kulit), rambut = ramp(o.rambut), baju = ramp(o.baju), aksen = ramp(o.aksen), sepatu = ramp("#6b4a2f"), logam = ramp("#8a8f98"), kayu = ramp("#6b4a2f"), emas = ramp("#f6c453");
+    const sj = o.senjata || [];
+    if (o.jubah) elips(D, cx, 33, 12, 14, ramp(o.jubah));
+    if (sj.includes("tongkat")) { balokW(D, 4, 9, 3, 40, kayu); elips(D, 5, 7, 3.5, 3.5, emas); }
+    balokW(D, 13, 38, 4, 7, baju); balokW(D, 19, 38, 4, 7, baju);
+    elips(D, 15, 46, 3.5, 2.5, sepatu); elips(D, 21, 46, 3.5, 2.5, sepatu);
+    for (let y = 24; y <= 38; y++) { const hw = 6 + (y - 24) * 0.25; balokW(D, Math.round(cx - hw), y, Math.round(hw * 2), 1, baju); }
+    balokW(D, 12, 35, 12, 3, aksen); D.px(17, 36, emas[2]); D.px(18, 36, emas[2]);
+    elips(D, 10, 29, 3, 6.5, baju); elips(D, 26, 29, 3, 6.5, baju);
+    elips(D, 10, 36, 2.5, 2.5, kulit, 0.25); elips(D, 26, 36, 2.5, 2.5, kulit, 0.25);
+    elips(D, cx, 15, 8.5, 8, kulit, 0.3);
+    if (o.topi === "tudung") { elips(D, cx, 13, 11, 10.5, rambut); elips(D, cx, 17, 6.5, 6, kulit, 0.3); }
+    else for (let y = 4; y <= 22; y++) for (let x = 7; x <= 29; x++) {
+      const dx = (x - cx) / 11, dy = (y - 11) / 9, dalam = dx * dx + dy * dy <= 1;
+      const poni = y < 14 + ((x * 7) % 3) + (Math.abs(x - cx) < 3 ? 1 : 0), sisi = (x < 10 || x > 26) && y < 22 && y > 8;
+      if (dalam && (poni || sisi)) { const t = -dx * 0.5 - dy * 0.7; D.px(x, y, t > 0.55 ? rambut[3] : t > 0.15 ? rambut[2] : t > -0.35 ? rambut[1] : rambut[0]); }
+    }
+    const mata = ramp(o.mata || "#3b6a98"), putih = warna("#f3e9d2");
+    [cx - 5, cx + 3].forEach((ex) => { D.kotak(ex, 15, 3, 1, 1); D.kotak(ex, 16, 3, 3, mata[1]); D.kotak(ex, 18, 3, 1, mata[0]); D.px(ex, 16, putih); D.px(ex + 2, 18, mata[2]); });
+    D.px(cx - 1, 21, kulit[0]); D.px(cx, 21, kulit[0]); D.px(cx - 6, 19, warna("#d98b83")); D.px(cx + 6, 19, warna("#d98b83"));
+    if (o.topi === "helm") { elips(D, cx, 10, 10, 8, logam); D.kotak(cx - 6, 14, 12, 2, 1); D.kotak(cx - 1, 1, 3, 4, ramp("#8c2f39")[1]); }
+    if (o.topi === "penyihir") { elips(D, cx, 8, 14, 3.2, ramp(o.aksen)); segitiga(D, cx - 8, 7, cx + 8, 7, cx + 4, -3, ramp(o.aksen)); D.kotak(cx - 8, 6, 16, 2, emas[1]); }
+    if (sj.includes("perisai")) { elips(D, 5, 33, 5.5, 7.5, logam); elips(D, 5, 33, 2.2, 3.2, emas); }
+    if (sj.includes("pedang")) { balokW(D, 30, 14, 3, 21, logam); D.kotak(28, 35, 7, 2, emas[1]); D.kotak(30, 37, 3, 4, kayu[1]); }
+    if (sj.includes("kapak")) { balokW(D, 31, 14, 2, 30, kayu); elips(D, 34, 17, 3, 4.5, logam); }
+    if (sj.includes("busur")) { for (let y = 14; y <= 40; y++) { D.px(31 + Math.round(2.2 * Math.sin((y - 14) / 26 * Math.PI)), y, kayu[1]); D.px(30, y, warna("#f3e9d2")); } }
+    if (sj.includes("belati")) { balokW(D, 30, 30, 2, 8, logam); D.kotak(28, 38, 6, 1, emas[1]); D.kotak(30, 39, 2, 3, kayu[1]); }
+    garisTepi(S); return S;
+  }
+  const cacheTokoh = {};
+  function ambilTokoh(kunci, o) { return cacheTokoh[kunci] || (cacheTokoh[kunci] = tokoh(o)); }
+  function tempel(L, S, x, y) { for (let j = 0; j < S.h; j++) for (let i = 0; i < S.w; i++) { const v = S.p[j * S.w + i]; if (v) L.px(x + i, y + j, v); } }
 
   // ---------- Pohon dan gunung ----------
   function cemara(L, x, gy, t) {
@@ -134,13 +149,80 @@ const DUNIA = (function () {
     L.kotak(x + 36, gy - 30, 5, 8, "m"); L.kotak(x + 36, gy - 30, 5, 1, "o");
     L.kotak(x + 44, gy - 20, 1, 6, "k"); L.kotak(x + 45, gy - 20, 6, 5, "k"); L.kotak(x + 47, gy - 18, 3, 1, "c");
   }
-  function tenda(L, x, gy) {
-    for (let i = 0; i < 20; i++) {
-      const w = 2 + Math.floor(i * 30 / 19), l = x + 16 - Math.floor(w / 2);
-      L.kotak(l, gy - 20 + i, w, 1, i % 6 < 3 ? "c" : "r"); L.px(l, gy - 20 + i, "o"); L.px(l + w - 1, gy - 20 + i, "o");
+  function tenda(L, x, gy, ca, cb, k) { // tenda segitiga bergaris; k = faktor ukuran (1 = 32 x 20)
+    ca = ca || "c"; cb = cb || "r"; k = k || 1;
+    const W = Math.round(30 * k), Ht = Math.round(20 * k);
+    for (let i = 0; i < Ht; i++) {
+      const w = 2 + Math.floor(i * W / (Ht - 1)), l = x + Math.floor(W / 2) + 1 - Math.floor(w / 2);
+      L.kotak(l, gy - Ht + i, w, 1, i % 6 < 3 ? ca : cb); L.px(l, gy - Ht + i, "o"); L.px(l + w - 1, gy - Ht + i, "o");
     }
-    for (let i = 8; i < 20; i++) { const w = 2 + Math.floor((i - 8) * 9 / 11); L.kotak(x + 16 - Math.floor(w / 2), gy - 20 + i, w, 1, "o"); }
-    L.kotak(x + 15, gy - 24, 2, 4, "k"); L.kotak(x + 17, gy - 24, 4, 2, "r");
+    for (let i = Math.round(Ht * 0.4); i < Ht; i++) { const w = 2 + Math.floor((i - Ht * 0.4) * 9 * k / (Ht * 0.6)); L.kotak(x + Math.floor(W / 2) + 1 - Math.floor(w / 2), gy - Ht + i, w, 1, "o"); }
+    L.kotak(x + Math.floor(W / 2), gy - Ht - 4, 2, 4, "k"); L.kotak(x + Math.floor(W / 2) + 2, gy - Ht - 4, 4, 2, cb);
+  }
+  function gunungUtama(L, x0, yDasar, h0) { // satu gunung besar: puncak + bahu, punggungan menyebar, salju berjari
+    const P = [{ x: x0, h: h0, s: 0.95 }, { x: x0 + 58, h: h0 * 0.62, s: 1.0 }, { x: x0 - 64, h: h0 * 0.52, s: 1.0 }, { x: x0 + 112, h: h0 * 0.3, s: 1.15 }, { x: x0 - 118, h: h0 * 0.27, s: 1.15 }];
+    for (let x = 0; x < L.w; x++) {
+      let tx = 0, dom = P[0];
+      P.forEach((q) => { const t = q.h - Math.abs(x - q.x) * q.s; if (t > tx) { tx = t; dom = q; } });
+      if (tx <= 0) continue;
+      tx += (hash(x * 5 + 7) - 0.5) * 2.2;
+      const atas = Math.floor(yDasar - tx), lit = x <= dom.x, puncakY = yDasar - dom.h;
+      for (let y = atas; y < yDasar; y++) {
+        const ang = Math.atan2(x - dom.x, y - puncakY + 2), pita = Math.floor(ang * (dom === P[0] ? 9 : 6)), ganjil = pita & 1;
+        let c = lit ? (ganjil ? "w" : "B") : (ganjil ? "q" : "p");
+        if (hash(x * 13 + y * 31) < 0.06) c = lit ? "b" : "w";
+        const garis = puncakY + dom.h * 0.34 + (ganjil ? 7 : -3) + (hash(x) - 0.5) * 4;
+        if (y < garis && dom.h > 30) c = lit ? (ganjil ? "c" : "C") : (ganjil ? "C" : "M");
+        L.px(x, y, c);
+      }
+    }
+  }
+  function bukit(L, yDasar, amp, per, seed, a, b2, c2) { // bukit hijau bergelombang
+    for (let x = 0; x < L.w; x++) {
+      const t = amp * (0.55 + 0.3 * Math.sin(x / per + seed) + 0.15 * Math.sin(x / (per * 0.4) + seed * 2)), atas = Math.floor(yDasar - t);
+      for (let y = atas; y < yDasar; y++) L.px(x, y, y - atas < 2 ? a : (hash(x * 3 + y * 7 + seed) < 0.1 ? a : (x + y) % 9 === 0 ? c2 : b2));
+    }
+  }
+  function atap(L, x, y, w, t, ca, cb) {
+    for (let r = 0; r < t; r++) {
+      const ww = 2 + Math.floor(r * (w - 2) / (t - 1)), l = x + Math.floor((w - ww) / 2);
+      L.kotak(l, y + r, ww, 1, ca); L.kotak(l + Math.floor(ww / 2), y + r, Math.ceil(ww / 2), 1, cb); L.px(l, y + r, "o"); L.px(l + ww - 1, y + r, "o");
+    }
+    L.kotak(x, y + t, w, 1, "o");
+  }
+  function jendela(L, x, y) { L.kotak(x, y, 5, 6, "k"); L.kotak(x + 1, y + 1, 3, 4, "y"); L.px(x + 2, y + 1, "c"); L.kotak(x + 2, y + 1, 1, 4, "A"); }
+  function rumahKota(L, x, gy, tipe) {
+    if (tipe === 0) { // rumah dua lantai rangka kayu
+      L.kotak(x, gy - 22, 28, 22, "c"); L.kotak(x, gy - 22, 28, 1, "o"); L.kotak(x, gy - 1, 28, 1, "o");
+      [0, 9, 18, 27].forEach((i) => L.kotak(x + i, gy - 22, 1, 22, "K")); L.kotak(x, gy - 12, 28, 1, "K");
+      for (let i = 0; i < 6; i++) { L.px(x + 1 + i, gy - 21 + i, "K"); L.px(x + 10 + i, gy - 11 + i, "K"); }
+      jendela(L, x + 3, gy - 19); jendela(L, x + 20, gy - 19); jendela(L, x + 20, gy - 9);
+      L.kotak(x + 11, gy - 9, 7, 9, "K"); L.kotak(x + 12, gy - 8, 5, 8, "k"); L.px(x + 15, gy - 4, "y");
+      atap(L, x - 3, gy - 38, 34, 16, "r", "R"); L.kotak(x + 21, gy - 41, 4, 7, "m"); L.kotak(x + 21, gy - 41, 4, 1, "o");
+    } else if (tipe === 1) { // penginapan lebar beratap batu
+      L.kotak(x, gy - 18, 38, 18, "c"); L.kotak(x, gy - 18, 38, 1, "o"); L.kotak(x, gy - 1, 38, 1, "o");
+      [0, 12, 25, 37].forEach((i) => L.kotak(x + i, gy - 18, 1, 18, "K")); L.kotak(x, gy - 9, 38, 1, "K");
+      jendela(L, x + 3, gy - 15); jendela(L, x + 28, gy - 15); jendela(L, x + 3, gy - 7 - 1 + 0);
+      L.kotak(x + 15, gy - 12, 8, 12, "K"); L.kotak(x + 16, gy - 11, 6, 11, "k"); L.px(x + 21, gy - 5, "y");
+      atap(L, x - 3, gy - 31, 44, 13, "B", "p");
+      L.kotak(x + 40, gy - 16, 1, 8, "k"); L.kotak(x + 41, gy - 16, 7, 6, "k"); L.kotak(x + 43, gy - 14, 3, 1, "y"); L.kotak(x + 43, gy - 12, 3, 1, "c");
+    } else { // pondok kecil dengan cerobong dan asap
+      L.kotak(x, gy - 14, 22, 14, "c"); L.kotak(x, gy - 14, 22, 1, "o"); L.kotak(x, gy - 1, 22, 1, "o");
+      [0, 11, 21].forEach((i) => L.kotak(x + i, gy - 14, 1, 14, "K")); jendela(L, x + 3, gy - 11);
+      L.kotak(x + 13, gy - 8, 6, 8, "K"); L.kotak(x + 14, gy - 7, 4, 7, "k");
+      atap(L, x - 2, gy - 24, 26, 10, "a", "A"); L.kotak(x + 15, gy - 30, 4, 7, "m");
+      [[17, 33], [19, 37], [17, 41]].forEach(([dx, dy]) => L.kotak(x + dx, gy - dy, 3, 2, "C"));
+    }
+  }
+  function lapak(L, x, gy) { // lapak pasar beratap kain bergaris
+    L.kotak(x, gy - 16, 1, 16, "k"); L.kotak(x + 19, gy - 16, 1, 16, "k");
+    for (let i = 0; i < 20; i++) L.kotak(x + i, gy - 18 + (i % 2 ? 0 : 0), 1, 5, Math.floor(i / 3) % 2 ? "c" : "r");
+    L.kotak(x - 1, gy - 13, 22, 1, "o"); L.kotak(x + 1, gy - 7, 18, 3, "k"); L.kotak(x + 1, gy - 7, 18, 1, "S");
+    [[3, "a"], [6, "g"], [9, "y"], [12, "a"], [15, "g"]].forEach(([dx, c]) => L.kotak(x + dx, gy - 9, 2, 2, c)); L.kotak(x + 2, gy - 4, 16, 4, "K");
+  }
+  function sumur(L, x, gy) {
+    L.kotak(x, gy - 8, 12, 8, "m"); L.kotak(x, gy - 8, 12, 2, "c"); L.kotak(x + 8, gy - 8, 4, 8, "M"); L.kotak(x + 2, gy - 6, 8, 1, "o");
+    L.kotak(x + 1, gy - 16, 1, 8, "k"); L.kotak(x + 10, gy - 16, 1, 8, "k"); atap(L, x - 1, gy - 20, 14, 4, "r", "R"); L.kotak(x + 5, gy - 15, 1, 6, "c");
   }
   function raksenjata(L, x, gy) {
     L.kotak(x, gy - 18, 2, 18, "k"); L.kotak(x + 18, gy - 18, 2, 18, "k");
@@ -157,53 +239,89 @@ const DUNIA = (function () {
   }
 
   // ---------- Adegan Beranda ----------
-  const G = 10, H = 42, HF = 130, GF = 28;
-  const DUDUK = [   // duduk di balok mengelilingi api unggun
-    [-30, { baju: "a", aksen: "k", rambut: "k", senjata: ["kapak"] }],                                  // petarung
-    [-16, { baju: "m", aksen: "y", rambut: "m", topi: "helm", senjata: ["perisai", "pedang"] }],         // tanker
-    [14, { baju: "r", aksen: "k", rambut: "r", senjata: ["tongkat"] }],                                 // tokoh utama kita
-    [28, { baju: "b", aksen: "y", rambut: "c", topi: "penyihir", senjata: ["tongkat"] }],               // penyihir
+  const G = 14, H = 94, HF = 130, GF = 28, GAMBAR_KAKI = TINGGI - 4; // GAMBAR_KAKI: baris tempat telapak sepatu
+  const DUDUK = [   // duduk di balok mengelilingi api unggun: [geser x, spesifikasi]
+    [-100, { kulit: "#b87a4f", rambut: "#5a3a22", baju: "#e8833a", aksen: "#6b4a2f", mata: "#4a3320", senjata: ["kapak"] }],                                  // petarung
+    [-62, { kulit: "#d9a37a", rambut: "#8a8f98", baju: "#8a8f98", aksen: "#f6c453", topi: "helm", senjata: ["perisai", "pedang"], jubah: "#8c2f39", mata: "#3b6a98" }], // tanker
+    [62, { kulit: "#c68a5a", rambut: "#2b1c12", baju: "#8c2f39", aksen: "#6b4a2f", topi: "tudung", senjata: ["tongkat"], mata: "#4a3320" }],                  // tokoh utama kita
+    [100, { kulit: "#e0b08a", rambut: "#f3e9d2", baju: "#5a8fc4", aksen: "#3f6a98", topi: "penyihir", senjata: ["tongkat"], mata: "#8c2f39" }],                // penyihir
   ];
   const BELAKANG = [ // berdiri di belakang
-    [-37, { baju: "c", aksen: "g", rambut: "y", senjata: ["tongkat"] }],                                // penyembuh
-    [-23, { baju: "g", aksen: "k", rambut: "G", senjata: ["busur"] }],                                  // pemanah
-    [21, { baju: "p", aksen: "r", rambut: "p", senjata: ["belati"] }],                                  // pencuri
-    [35, { baju: "y", aksen: "k", rambut: "k" }],                                                       // penjinak monster
+    [-119, { kulit: "#c08a62", rambut: "#2d4d33", baju: "#3f6b45", aksen: "#6b4a2f", topi: "tudung", senjata: ["busur"], mata: "#2d4d33" }],                  // pemanah
+    [-81, { kulit: "#e8c19a", rambut: "#f6c453", baju: "#f3e9d2", aksen: "#3f6b45", jubah: "#cbbf9f", mata: "#3f6b45" }],                                    // penyembuh
+    [81, { kulit: "#a8774f", rambut: "#16303a", baju: "#234a52", aksen: "#8c2f39", topi: "tudung", senjata: ["belati"], mata: "#e8833a" }],                  // pencuri
+    [119, { kulit: "#b5835a", rambut: "#e8833a", baju: "#c89a2e", aksen: "#6b4a2f", mata: "#2d4d33" }],                                                      // penjinak monster
   ];
 
-  function gambarJauh(L) { // latar jauh (separuh ukuran), digambar sekali
-    const fx = Math.floor(L.w / 2), fy = HF - GF, lebar = L.w >= 450; // layar lebar: bangunan digeser keluar dari regu
-    gunung(L, fy + 6, 92, 3, { gelap: "q", sedang: "w", terang: "w", salju: "C", bayangan: "M" }, true);
-    gunung(L, fy + 4, 46, 11, { gelap: "p", sedang: "d", terang: "q", salju: "C", bayangan: "M" }, false);
-    for (let x = 3, n = 0; x < L.w; x += 5 + (n * 3) % 4, n++) cemara(L, x, fy + 2, 5 + (n % 3));       // hutan cemara di kaki gunung
-    L.kotak(0, fy, L.w, GF, "d"); L.kotak(0, fy, L.w, 2, "g"); L.kotak(0, fy + 2, L.w, 1, "G");
-    for (let x = 6, n = 0; x < L.w - 12; x += 16 + (n * 5) % 11, n++) {
-      if (x > fx - (lebar ? 190 : 92) && x < fx + (lebar ? 190 : 64)) continue;
-      if (n % 2) bulat(L, x, fy, 6 + (n % 3)); else cemara(L, x, fy, 11 + (n % 4) * 2);
+  function lidah(L, x, dasar, w, h, c, goyang) { // satu lidah api: segitiga melengkung yang meruncing ke atas
+    for (let dy = 0; dy < h; dy++) {
+      const lebar = Math.max(1, Math.round(w * Math.pow(1 - dy / h, 0.75))), geser = Math.round(Math.sin(goyang + dy * 0.28) * 2.2 * (dy / h));
+      L.kotak(x - Math.floor(lebar / 2) + geser, dasar - dy, lebar, 1, c);
     }
-    if (lebar) { tenda(L, fx - 176, fy); raksenjata(L, fx - 136, fy); rumah(L, fx + 124, fy); bulat(L, fx - 200, fy, 8); cemara(L, fx + 176, fy, 15); }
-    else { tenda(L, fx - 76, fy); raksenjata(L, fx - 38, fy); rumah(L, fx + 10, fy); bulat(L, fx - 84, fy, 7); cemara(L, fx + 66, fy, 14); }
+  }
+  function api(L, x, gy, t) {
+    [[-15, "m"], [-9, "M"], [9, "m"], [15, "M"]].forEach(([dx, c]) => L.kotak(x + dx - 4, gy - 4, 8, 4, c));       // batu mengelilingi
+    L.kotak(x - 13, gy - 5, 26, 4, "o"); L.kotak(x - 12, gy - 6, 24, 4, "k"); L.kotak(x - 12, gy - 6, 24, 1, "S");     // kayu bakar bersilang
+    L.kotak(x - 9, gy - 8, 18, 3, "K"); L.kotak(x - 9, gy - 8, 18, 1, "k");
+    const g = t * 1.3; lidah(L, x, gy - 8, 20, 17 + (t % 3), "a", g); lidah(L, x - 4, gy - 8, 10, 12, "A", g + 1); lidah(L, x + 5, gy - 8, 9, 10, "a", g + 2);
+    lidah(L, x, gy - 8, 13, 12 + (t % 2), "y", g + 0.5); lidah(L, x, gy - 8, 6, 8, "c", g);
+    if (t % 2) L.px(x + 6, gy - 28, "y"); else L.px(x - 7, gy - 26, "y");
+  }
+  function slime(L, x, gy, t, ramp3) { // slime prosedural: tubuh bulat berkilau, bergerak memantul
+    const squish = t % 2, tinggi = 12 - squish * 2, lebar = 20 + squish * 3;
+    for (let y = 0; y < tinggi; y++) for (let i = 0; i < lebar; i++) {
+      const dx = (i - lebar / 2 + 0.5) / (lebar / 2), dy = (y - tinggi + 1) / tinggi, d = dx * dx + dy * dy * 1.0;
+      if (d > 1) continue; const t2 = -dx * 0.5 + dy * 0.8;
+      L.px(x + i, gy - tinggi + y, t2 > 0.7 ? ramp3[3] : t2 > 0.1 ? ramp3[2] : t2 > -0.5 ? ramp3[1] : ramp3[0]);
+    }
+    L.kotak(x + 5, gy - tinggi + 4, 2, 3, 1); L.kotak(x + lebar - 8, gy - tinggi + 4, 2, 3, 1); L.px(x + 5, gy - tinggi + 4, warna("#f3e9d2")); L.px(x + lebar - 8, gy - tinggi + 4, warna("#f3e9d2"));
+    L.kotak(x + 8, gy - tinggi + 8, 4, 1, 1);
+  }
+  function balokDuduk(L, x, y, w) { // kayu gelondongan besar, 13 kotak tinggi
+    L.kotak(x, y - 1, w, 1, 1); L.kotak(x, y, w, 13, "k"); L.kotak(x, y, w, 2, "S"); L.kotak(x, y + 11, w, 2, "K"); L.kotak(x, y + 13, w, 1, 1);
+    for (let i = 12; i < w - 12; i += 11) { L.kotak(x + i, y + 4, 1, 3, "K"); L.kotak(x + i + 3, y + 7, 1, 3, "K"); L.px(x + i + 6, y + 3, "S"); }
+    [x, x + w - 6].forEach((ex, k) => { elips(L, ex + 3, y + 6.5, 3.4, 6.5, ramp("#9c6a42")); elips(L, ex + 3, y + 6.5, 1.5, 3, ramp("#6b4a2f")); });
   }
 
   function gambarDepan(L, t) {
-    const cx = Math.floor(L.w / 2), ox = cx - 10, gy = H - G;
-    L.kotak(0, gy, L.w, G, "d"); L.kotak(0, gy, L.w, 2, "g"); L.kotak(0, gy + 2, L.w, 1, "G");
-    for (let x = 0; x < L.w; x += 5) { L.px(x + (x * 7) % 4, gy - 1, "g"); if (x % 15 === 0) L.px(x + 1, gy - 2, "u"); L.px(x + 2, gy + 4 + (x * 3) % 5, "M"); }
-    L.kotak(ox - 46, gy, 112, 3, "K"); for (let x = ox - 44; x < ox + 64; x += 4) L.px(x, gy + (x % 3), "S");   // tanah lapang tempat berkemah
+    const ox = Math.floor(L.w / 2), gy = H - G;
+    L.kotak(0, gy, L.w, G, "d"); L.kotak(0, gy, L.w, 3, "g"); L.kotak(0, gy, L.w, 1, "u"); L.kotak(0, gy + 3, L.w, 1, "G");
+    for (let x = 0; x < L.w; x += 3) { const n = hash(x * 17); if (n < 0.25) L.px(x, gy - 1 - (x % 2), "g"); if (n > 0.8) L.px(x, gy + 6 + (x % 5), "M"); }
+    for (let x = ox - 150; x < ox + 150; x++) { const h = Math.round(5 * Math.sqrt(Math.max(0, 1 - Math.pow((x - ox) / 150, 2)))); for (let y = 0; y < h; y++) L.px(x, gy + 1 + y, hash(x * 3 + y) < 0.15 ? "S" : "K"); }   // tanah lapang berkemah
+    tenda(L, ox - 188, gy + 2, "c", "r", 1.8); tenda(L, ox + 140, gy + 2, "y", "a", 1.6);
+    BELAKANG.forEach(([dx, a], i) => { const S = ambilTokoh("b" + i, a), hop = ((t + i) % 4 === 0) ? -1 : 0; tempel(L, S, ox + dx - 18, gy - 12 - GAMBAR_KAKI + hop); });
+    api(L, ox, gy, t);
+    DUDUK.forEach(([dx, a], i) => { const S = ambilTokoh("d" + i, a), hop = ((t + i) % 4 === 1) ? -1 : 0; tempel(L, S, ox + dx - 18, gy - GAMBAR_KAKI + hop + 4); });
+    balokDuduk(L, ox - 124, gy - 12, 92); balokDuduk(L, ox + 32, gy - 12, 92);
+    slime(L, ox - 52, gy + 1, t, ramp("#3f6b45")); slime(L, ox + 30, gy + 1, t + 1, ramp("#5a8fc4"));
+  }
 
-    BELAKANG.forEach(([dx, a], i) => {
-      const r = rakit(a), hop = ((t + i) % 4 === 0) ? -1 : 0;
-      L.sprite(r.grid, ox + dx - 3, gy - 7 - r.grid.length + hop, r.peta);
-    });
-    L.sprite(SLIME[t % 2], ox + 44, gy - 8 + (t % 2 ? 0 : -1), {});
-    L.sprite(SLIME[(t + 1) % 2], ox + 57, gy - 8 + ((t + 1) % 2 ? 0 : -1), { g: "b" });
-    L.sprite(API[t % 3], ox, gy - 9, {});
-    DUDUK.forEach(([dx, a], i) => {
-      const r = rakit(a), hop = ((t + i) % 4 === 1) ? -1 : 0;
-      L.sprite(r.grid, ox + dx - 3, gy - r.grid.length + hop, r.peta);
-    });
-    balok(L, ox - 33, gy - 5, 30); balok(L, ox + 13, gy - 5, 30);                      // balok tempat duduk
-    L.kotak(ox + 1, gy - 2, 8, 2, "k"); L.kotak(ox + 1, gy - 2, 8, 1, "S"); L.kotak(ox + 3, gy - 3, 5, 1, "K");  // kayu bakar di depan api
+  function gambarJauh(L) { // lembah pegunungan: satu gunung besar, bukit, hutan, padang rumput, perkemahan, dan kota kecil
+    const fx = Math.floor(L.w / 2), fy = HF - GF, lebar = L.w >= 450;
+    gunung(L, fy - 18, 30, 5, { gelap: "q", sedang: "w", terang: "w", salju: "C", bayangan: "M" }, false);          // barisan jauh yang rendah dan berkabut
+    gunungUtama(L, lebar ? fx - 150 : fx - 14, fy - 6, 88);                                                          // gunung utama
+    bukit(L, fy + 2, 30, 38, 1.3, "g", "G", "v");                                                                   // bukit hijau di depan gunung
+    for (let x = 4, n = 0; x < L.w; x += 6 + (n * 5) % 7, n++) {                                                     // hutan cemara di lereng bawah
+      const bawah = fy - 8 + Math.round(8 * Math.sin(n * 0.7)); cemara(L, x, bawah + 4, 6 + (n % 4) * 2);
+    }
+    bukit(L, fy + 6, 14, 26, 4.1, "u", "g", "v");                                                                    // padang rumput di depan
+    L.kotak(0, fy, L.w, GF, "g"); L.kotak(0, fy, L.w, 2, "u");
+    for (let x = 0; x < L.w; x += 3) { const n = hash(x * 11); if (n < 0.3) L.px(x, fy + 2 + Math.floor(n * 20), "u"); if (n > 0.93) L.px(x, fy - 1, ["c", "y", "a", "r"][x % 4]); if (n > 0.5 && n < 0.58) L.px(x, fy + 5 + (x % 9), "v"); }
+    L.kotak(0, fy + GF - 8, L.w, 8, "d");                                                                            // tepi tanah gelap di bagian bawah
+    const pohonSebar = (dari, sampai, ruang) => {
+      for (let x = dari, n = 0; x < sampai; x += 15 + (n * 7) % 12, n++) {
+        if (ruang && ruang(x)) continue; if (n % 3 === 0) bulat(L, x, fy, 6 + (n % 3)); else cemara(L, x, fy, 10 + (n % 4) * 2);
+      }
+    };
+    if (lebar) {
+      pohonSebar(8, L.w - 8, (x) => x > fx - 105 && x < fx + 232);
+      raksenjata(L, fx - 112, fy);
+      rumahKota(L, fx + 142, fy, 0); rumahKota(L, fx + 176, fy, 2); rumahKota(L, fx + 208, fy, 1); sumur(L, fx + 128, fy); lapak(L, fx + 256, fy);
+    } else {
+      pohonSebar(4, L.w - 4, (x) => x > fx - 90 && x < fx + 96);
+      raksenjata(L, fx - 26, fy);
+      rumahKota(L, fx + 4, fy, 0); rumahKota(L, fx + 36, fy, 2); lapak(L, fx + 60, fy);
+    }
   }
 
   // ---------- Pemasangan ke halaman ----------
@@ -228,7 +346,7 @@ const DUNIA = (function () {
       kanvas.style.width = papan.w * sk + "px"; kanvas.style.height = papan.h * sk + "px";
     }
     function ukur() {
-      const vw = scene.clientWidth; skala = vw < 640 ? 3 : 4;
+      const vw = scene.clientWidth; skala = vw < 640 ? 1 : 2;
       const jauh = new Papan(Math.ceil(vw / 2), HF);
       depan = new Papan(Math.ceil(vw / skala), H);
       gambarJauh(jauh); tampil(jauh, cJauh, 2);
@@ -243,7 +361,7 @@ const DUNIA = (function () {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { t++; gambar(); }, 250);
   }
 
-  return { Papan, rakit, gambarJauh, gambarDepan, pasang, PAL, H, HF, DUDUK, BELAKANG };
+  return { Papan, warna, gambarJauh, gambarDepan, pasang, PAL, G, H, HF, DUDUK, BELAKANG };
 })();
 
 if (typeof document !== "undefined") {
